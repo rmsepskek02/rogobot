@@ -1,0 +1,18 @@
+# 로그/런타임 산출물
+msgbot/GLOBAL_LOG.json
+msgbot/FATAL_ERROR_LOG.log
+msgbot/Bots/*/log.json
+msgbot/Bots/*/DebugRoom/
+log.json
+
+# IDE/로컬 설정
+.vs/
+.claude/settings.local.json
+msgbot/Bots/.claude/
+
+# 임시/백업 파일
+*.tmp
+*.zip
+response_*.json
+KakaoTalk_*.png
+cleargold_*.tmp

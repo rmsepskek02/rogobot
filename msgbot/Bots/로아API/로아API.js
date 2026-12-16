@@ -9,7 +9,7 @@ const scriptName = "로아API";
  * (string) packageName
  */
 
-apiKey = "***REMOVED***";
+apiKey = "";
 apiBaseURL = "https://developer-lostark.game.onstove.com";
 apiURLF = ["/characters/", "/armories/characters/", "/auctions", "/guilds/rankings", "/markets", "/gamecontents"];
 apiURLB = ["/siblings", "/profiles", "/equipment", "/avatars", "/combat-skills", "/engravings", "/cards", "/gems", "/colosseums", "/collectibles", "/options", "/items/", "/items", "/calendar", ""];

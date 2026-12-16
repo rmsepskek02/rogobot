@@ -19,8 +19,8 @@ const { KakaoApiService, KakaoLinkClient } = require('kakaolink')
 const Kakao = new KakaoLinkClient();
 
 KakaoApiService.createService().login({
-    email: '***REMOVED***',
-    ***REMOVED***: '***REMOVED***',
+    email: '',
+    ***REMOVED***: '',
     keepLogin: true,
     // twoFA: true
 }).then(e => {

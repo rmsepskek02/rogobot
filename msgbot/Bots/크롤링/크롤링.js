@@ -112,7 +112,7 @@ function polishingAccessories(msg, replier){
 // getAPI
 function testAPI(text){
   var doc = "https://developer-lostark.game.onstove.com/characters/고로바드/equipment" ;
-  var apiKey = "***REMOVED***";
+  var apiKey = "";
   var data = "";
   var response = org.jsoup.Jsoup.connect(doc)
   .header("accept", "application/json") 

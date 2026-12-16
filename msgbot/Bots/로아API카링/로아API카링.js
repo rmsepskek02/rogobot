@@ -9,14 +9,12 @@ const scriptName = "로아API카링";
  * (string) packageName
  */
 
-apiKey = "***REMOVED***";
+apiKey = "";
 apiBaseURL = "https://developer-lostark.game.onstove.com";
 apiURLF = ["/characters/", "/armories/characters/", "/auctions", "/guilds/rankings", "/markets", "/gamecontents"];
 apiURLB = ["/siblings", "/profiles", "/equipment", "/avatars", "/combat-skills", "/engravings", "/cards", "/gems", "/colosseums", "/collectibles", "/options", "/items/", "/items", "/calendar", ""];
 
 // const { KakaoLinkClient } = require('kakaolink');
-// const Kakao = new KakaoLinkClient('c0d2d5a6da78d03cc4667cec3b4756a9', 'https://open.kakao.com/o/ssdOPG0e');
-// Kakao.login('***REMOVED***', '***REMOVED***');
 
 var { KakaoApiService, KakaoShareClient } = require('kakaolink');
 

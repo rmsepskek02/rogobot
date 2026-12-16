@@ -42,7 +42,7 @@
 [INFO] Rhino JS 호환성 — 신규 추가 코드 포함 전체 스크립트에 let/const 미사용
        (const는 상수 선언 4곳만 사용, Rhino ES6+ 환경에서 허용됨). 정상.
 
-[ERROR] BOT_SECRET 하드코딩 — 라인 12: const BOT_SECRET = "***REMOVED***"
+[ERROR] BOT_SECRET 하드코딩 — 라인 12: const BOT_SECRET = "<redacted>"
         CLAUDE.md 개발 규칙 "시크릿은 절대 하드코딩 금지" 위반.
         메신저봇 앱 환경은 환경변수/wrangler secrets 사용 불가하므로
         별도 설정 파일(예: config.js)로 분리하거나, 빌드 시 치환하는 방식 필요.
@@ -64,7 +64,7 @@
 
 ### [ERROR] BOT_SECRET 하드코딩 (라인 12)
 ```js
-const BOT_SECRET = "***REMOVED***";
+const BOT_SECRET = "<redacted>";
 ```
 - 위치: `로고봇.js` 라인 12
 - CLAUDE.md 개발 규칙 위반 사항
