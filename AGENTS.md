@@ -43,5 +43,5 @@
 | 경로 | 설명 |
 |------|------|
 | log/YYYY-MM-DD hh-mm-작업명/log.md | 작업별 테스트 및 운영 로그 |
-| msgbot/FATAL_ERROR_LOG.log | 봇 런타임 치명적 오류 |
-| msgbot/GLOBAL_LOG.json | 봇 전체 로그 |
+
+봇 런타임 로그 파일은 개인정보 포함이라 저장소에 올리지 않는다 (.gitignore).

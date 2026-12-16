@@ -8,7 +8,7 @@
 - **서버**: Cloudflare Workers (JavaScript)
 - **봇 런타임**: 카카오 메신저봇 앱 (Android, Rhino JS)
 - **외부 API**: 로스트아크 API, 카카오링크
-- **배포**: wrangler (서버), 수동 복사 (봇 스크립트)
+- **배포**: GitHub Actions 자동 배포 (서버, main 푸시 시), 수동 복사 (봇 스크립트)
 
 ## 폴더 구조
 [docs/architecture.md](docs/architecture.md) 참고
@@ -21,8 +21,9 @@
 - 작업할 내용을 사용자와 논의하며 작업 전 문서화에 대하여 물어볼 것
 
 ## 배포
-- **서버**: `wrangler deploy` (Cloudflare Workers)
-- **봇 스크립트**: 메신저봇 앱에 수동 복사
+- **서버**: main에 server/ 변경 푸시 시 GitHub Actions 자동 배포 (수동은 `wrangler deploy`)
+- **봇 스크립트**: 메신저봇 앱에 수동 복사 후 재컴파일. 저장소 파일의 BOT_SECRET는 자리표시자이며 실제 값은 폰에만 둔다
+- **테스트**: `cd server && npm test` (푸시 시 Actions에서도 자동 실행)
 
 ## 작업 사이클 프로토콜
 [docs/work-cycle.md](docs/work-cycle.md) 참고

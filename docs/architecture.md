@@ -8,8 +8,7 @@ server/             → Cloudflare Worker
   wrangler.toml     → 배포 설정
   src/
     response.js     → 응답 헬퍼 (rawJson, rawPlain 등)
-    kakao.js        → 카카오 인증/세션
-    kakao-crypto.js → CryptoJS 번들
+    kakao.js        → 카카오 세션 쿠키 저장 (모바일에서 업로드)
     lostark-api.js  → 로아 API 호출
     lostark-build.js→ 로아 빌드 정보 파싱
     commands/
@@ -20,7 +19,10 @@ server/             → Cloudflare Worker
       info.js       → 정보성 명령어
 
 msgbot/Bots/        → 메신저봇 앱 스크립트
-  로고봇/           → 메인 봇 로직
+  로고봇/           → 메인 봇 로직 (현재 사용 중)
+  그 외 폴더        → 서버 이전 전 구버전 봇 (보관용, 미사용)
+
+server/test/        → 자동 테스트 (node --test)
 
 docs/               → 프로젝트 문서
   api.md            → 서버 엔드포인트 및 외부 API 명세
@@ -58,7 +60,7 @@ Cloudflare Worker
 
 ### 일반 명령어
 1. 사용자 → 카카오톡 메시지 입력
-2. 메신저봇 앱이 메시지 감지 → Worker로 POST
+2. 메신저봇 앱이 메시지 감지 → 명령어로 보이는 메시지만 Worker로 POST (일반 대화는 전송하지 않음)
 3. Worker가 명령어 파싱 → 응답 생성
 4. 응답을 메신저봇 앱으로 반환 → 카카오톡으로 전송
 
