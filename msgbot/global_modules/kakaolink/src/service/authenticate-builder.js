@@ -30,7 +30,7 @@
      * NextJS로 추후 이동시 삭제될 함수
      * @forRemoval
      * @param isNextJS { boolean }
-     * @param form {{ email: string; ***REMOVED***: string; keepLogin: boolean; }}
+     * @param form {{ email: string; password: string; keepLogin: boolean; }}
      * @param referer { string }
      * @param cryptoKey { string }
      * @param csrfToken { string }
@@ -47,7 +47,7 @@
                     activeSso: true,
                     loginKey: form.email,
                     loginUrl: String(referer),
-                    ***REMOVED***: CryptoJS.AES.encrypt(String(form.***REMOVED***), String(cryptoKey)).toString(),
+                    password: CryptoJS.AES.encrypt(String(form.password), String(cryptoKey)).toString(),
                     staySignedIn: form.keepLogin
                 }),
                 headers: {
@@ -64,7 +64,7 @@
                     os: 'web',
                     webview_v: '2',
                     email: CryptoJS.AES.encrypt(String(form.email), String(cryptoKey)).toString(),
-                    ***REMOVED***: CryptoJS.AES.encrypt(String(form.***REMOVED***), String(cryptoKey)).toString(),
+                    password: CryptoJS.AES.encrypt(String(form.password), String(cryptoKey)).toString(),
                     stay_signed_in: form.keepLogin.toString(),
                     continue: decodeURIComponent(referer.split('continue=')[1]),
                     third: 'false',

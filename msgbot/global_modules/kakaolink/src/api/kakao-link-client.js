@@ -49,13 +49,13 @@ exports.KakaoLinkClient = /** @class */ (function () {
      * @deprecated
      * @forRemoval since next release
      * @param { string } email
-     * @param { string } ***REMOVED***
+     * @param { string } password
      */
-    KakaoLinkClient.prototype.loginLegacy = function (email, ***REMOVED***) {
+    KakaoLinkClient.prototype.loginLegacy = function (email, password) {
         const { KakaoApiService } = require('../service/kakao-api-service');
         KakaoApiService.createService().login({
             email: email,
-            ***REMOVED***: ***REMOVED***,
+            password: password,
             keepLogin: true,
         }).then(e => {
             this.login(e, {

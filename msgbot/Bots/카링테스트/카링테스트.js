@@ -20,7 +20,7 @@ const Kakao = new KakaoLinkClient();
 
 KakaoApiService.createService().login({
     email: '',
-    ***REMOVED***: '',
+    password: '',
     keepLogin: true,
     // twoFA: true
 }).then(e => {

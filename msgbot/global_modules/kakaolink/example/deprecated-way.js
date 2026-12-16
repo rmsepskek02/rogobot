@@ -26,7 +26,7 @@ const { KakaoLinkClient } = require('kakaolink');
 
 const Kakao = new KakaoLinkClient('apiKey', 'url');
 
-Kakao.login('email', '***REMOVED***');
+Kakao.login('email', 'password');
 
 function response(room, msg, sender, isGroupChat, replier, imageDB, packageName) {
     if(msg === '!카카오링크') {

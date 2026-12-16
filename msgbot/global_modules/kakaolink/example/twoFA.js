@@ -30,7 +30,7 @@ const service = KakaoApiService.createService();
 
 service.login({
     email: 'email',
-    ***REMOVED***: '***REMOVED***',
+    password: 'password',
     keepLogin: true,
     twoFA: true
 }).then(e => {

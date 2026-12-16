@@ -42,11 +42,11 @@ exports.KakaoApiService = /** @class */ (function () {
     /**
      * login
      *
-     * @param data {{ email: string; ***REMOVED***: string; keepLogin: boolean; twoFA: boolean; }}
+     * @param data {{ email: string; password: string; keepLogin: boolean; twoFA: boolean; }}
      * @return {Promise<Object>}
      */
     KakaoApiService.prototype.login = function (data) {
-        if (!data.hasOwnProperty('email') || !data.hasOwnProperty('***REMOVED***')) throw new Error('No email or ***REMOVED*** entered.');
+        if (!data.hasOwnProperty('email') || !data.hasOwnProperty('password')) throw new Error('No email or password entered.');
 
         if (!data.hasOwnProperty('keepLogin')) data.keepLogin = true;
 
@@ -133,7 +133,7 @@ exports.KakaoApiService = /** @class */ (function () {
                                     reject('The country you are trying to access is blocked.');
                                     break;
                                 case -450:
-                                    reject('Email or ***REMOVED*** is incorrect');
+                                    reject('Email or password is incorrect');
                                     break;
                                 case -451:
                                     if (!data.twoFA) reject('2FA is need');
@@ -237,7 +237,7 @@ exports.KakaoApiService = /** @class */ (function () {
 
     /**
      * 2FA
-     * @param {{ email: string; ***REMOVED***: string; keepLogin: boolean; }} data
+     * @param {{ email: string; password: string; keepLogin: boolean; }} data
      * @return { Promise<void> }
      */
     KakaoApiService.prototype.twoFA = function (data) {

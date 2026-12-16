@@ -17,7 +17,7 @@ url을 넣어야하는데 다른걸 넣은거 같습니다. 형식은 다음과 
 ### The country you are trying to access is blocked.
 접속하려는 국가가 차단당했습니다. 대부분 해외계정에서 발생합니다.
 [여기](https://accounts.kakao.com/)에서 차단 국가를 해제해주세요.
-### Email or ***REMOVED*** is incorrect
+### Email or password is incorrect
 이메일이나 패스워드가 잘못되었습니다.
 ### An unknown error occurred during login with status: ~~
 스탯코드에 따라 대처 방법이 다릅니다.

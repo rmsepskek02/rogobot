@@ -29,7 +29,7 @@ const Kakao = new KakaoLinkClient();
 
 KakaoApiService.createService().login({
     email: 'email',
-    ***REMOVED***: '***REMOVED***',
+    password: 'password',
     keepLogin: true,
 }).then(e => {
     Kakao.login(e, {
