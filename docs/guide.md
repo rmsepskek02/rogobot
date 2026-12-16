@@ -46,6 +46,7 @@ npm test
 ```
 
 - Node 내장 테스트 러너 사용, 별도 설치 불필요
+- `server/` 변경 푸시 시 GitHub Actions(Server Tests)에서도 자동 실행
 
 ---
 

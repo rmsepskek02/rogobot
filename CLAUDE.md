@@ -23,7 +23,7 @@
 ## 배포
 - **서버**: main에 server/ 변경 푸시 시 GitHub Actions 자동 배포 (수동은 `wrangler deploy`)
 - **봇 스크립트**: 메신저봇 앱에 수동 복사 후 재컴파일. 저장소 파일의 BOT_SECRET는 자리표시자이며 실제 값은 폰에만 둔다
-- **테스트**: `cd server && npm test`
+- **테스트**: `cd server && npm test` (server/ 변경 푸시 시 Actions에서도 자동 실행)
 
 ## 작업 사이클 프로토콜
 [docs/work-cycle.md](docs/work-cycle.md) 참고

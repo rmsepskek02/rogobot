@@ -1,1 +1,9 @@
-{"name":"rogobot-server","private":true,"scripts":{"test":"node --test"},"type":"module"}
+{
+  "name": "rogobot-server",
+  "private": true,
+  "scripts": {
+    "test": "node --test"
+  },
+  "type": "module",
+  "description": "로고봇 Cloudflare Worker 서버"
+}
