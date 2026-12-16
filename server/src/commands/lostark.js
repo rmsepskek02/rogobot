@@ -128,7 +128,7 @@ async function handleAvatar(name, env) {
   const b64 = btoa(binary);
   const uploadRes = await fetch(`${env.WORKER_BASE}/s`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Accept': 'text/plain' },
+    headers: { 'Content-Type': 'application/json', 'Accept': 'text/plain', 'X-Bot-Secret': env.BOT_SECRET },
     body: JSON.stringify({ image: b64, title: name }),
   });
   if (!uploadRes.ok) return '업로드 실패';

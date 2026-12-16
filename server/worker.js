@@ -21,6 +21,9 @@ export default {
     try {
       // ── 기존: 이미지 저장 ──
       if (pathname === '/s') {
+        if (!isAuthorized(request, env)) {
+          return rawJson({ error: 'Unauthorized' }, 401);
+        }
         const body = await request.json();
         let key = getKey();
         while (null != await env.KVKV.get(key)) key = getKey();
@@ -29,17 +32,19 @@ export default {
       }
 
       // ── 기존: 이미지 조회 ──
-      if (pathname.startsWith('/g')) {
+      if (pathname.startsWith('/g/')) {
         const query = pathname.split('/')[2];
+        if (!/^[A-Za-z0-9]{6,16}$/.test(query)) return new Response('Not Found', { status: 404 });
         let image = await env.KVKV.get(query);
-        if (!image) return new Response('Server Error', { status: 500 });
+        if (!image) return new Response('Not Found', { status: 404 });
         image = Uint8Array.from(atob(image), c => c.charCodeAt(0));
         return rawImage(image);
       }
 
       // ── 기존: OG 래퍼 ──
-      if (pathname.startsWith('/e')) {
+      if (pathname.startsWith('/e/')) {
         const query = pathname.split('/')[2];
+        if (!/^[A-Za-z0-9]{6,16}$/.test(query)) return new Response('Not Found', { status: 404 });
         const url = `${env.WORKER_BASE}/g/${query}`;
         return rawHtml(`<html><head><meta property="og:image" content="${url}"><title>사진</title></head><body><img src="${url}" alt="img"/></body></html>`);
       }

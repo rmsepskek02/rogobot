@@ -191,6 +191,11 @@ function onNotificationPosted(sbn, sm) {
         continue;
       }
 
+      // 명령어로 보이는 메시지만 서버로 전송 (일반 대화는 보내지 않음)
+      var isCommand = msg.startsWith("!") || msg === "아멘" || msg === "할렐루야"
+        || msg.indexOf("vs") >= 0 || msg.indexOf("확률") >= 0;
+      if (!isCommand) continue;
+
       var data = sendToServer(room, msg, sender, isGroupChat);
       if (!data) continue;
 

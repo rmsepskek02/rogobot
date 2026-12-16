@@ -16,10 +16,12 @@ export const rawImage = (i) =>
 export const rawJson = (o, s = 200) =>
   new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json' } });
 
-// KV 저장용 랜덤 키 생성 (6자리 영숫자)
+// KV 저장용 랜덤 키 생성 (12자리 영숫자, 암호학적 난수)
 export function getKey() {
   const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  const bytes = new Uint8Array(12);
+  crypto.getRandomValues(bytes);
   let r = '';
-  for (let i = 0; i < 6; i++) r += chars.charAt(Math.floor(Math.random() * chars.length));
+  for (const b of bytes) r += chars.charAt(b % chars.length);
   return r;
 }
