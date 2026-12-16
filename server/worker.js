@@ -1,11 +1,18 @@
 // worker.js — 클라우드플레어 Worker 진입점
 // KV 바인딩: KVKV
-// 시크릿:    BOT_SECRET, LOSTARK_API_KEY
+// 시크릿:    BOT_SECRET, BOT_SECRET_NEW(교체 기간 임시), LOSTARK_API_KEY
 // 환경변수:  WORKER_BASE
 
 import { saveSession } from './src/kakao.js';
 import { processMessage } from './src/commands/index.js';
 import { rawPlain, rawHtml, rawImage, rawJson, getKey } from './src/response.js';
+
+// BOT_SECRET 교체 기간에는 새 시크릿(BOT_SECRET_NEW)도 함께 허용한다.
+// 폰 스크립트 교체가 끝나면 BOT_SECRET_NEW를 지우고 이 분기도 제거할 것.
+function isAuthorized(request, env) {
+  const secret = request.headers.get('X-Bot-Secret');
+  return secret !== null && (secret === env.BOT_SECRET || (env.BOT_SECRET_NEW && secret === env.BOT_SECRET_NEW));
+}
 
 export default {
   async fetch(request, env) {
@@ -39,7 +46,7 @@ export default {
 
       // ── 카카오 세션 업로드 (모바일 로고봇에서 호출) ──
       if (pathname === '/session' && request.method === 'POST') {
-        if (request.headers.get('X-Bot-Secret') !== env.BOT_SECRET) {
+        if (!isAuthorized(request, env)) {
           return rawJson({ error: 'Unauthorized' }, 401);
         }
         const { cookies } = await request.json();
@@ -52,7 +59,7 @@ export default {
 
       // ── 봇 처리 ──
       if (pathname === '/bot' && request.method === 'POST') {
-        if (request.headers.get('X-Bot-Secret') !== env.BOT_SECRET) {
+        if (!isAuthorized(request, env)) {
           return rawJson({ error: 'Unauthorized' }, 401);
         }
 
