@@ -53,9 +53,8 @@ export async function buildCharacterInfo(data) {
   let engravings = '';
   for (const e of (engraving?.['Effects'] || [])) {
     const n = e['Name'].slice(0, 1);
-    const gr = e['Grade'] === '유물' ? '유' : e['Grade'] === '전설' ? '전' : e['Grade'] === '영웅' ? '영' : '';
-    engravings += `${n}${gr}${e['Level']}`;
-    if (e['EnhanceLevel']) engravings += `(${e['EnhanceLevel']})`;
+    engravings += `${n}${e['Level']}`;
+    if (e['EnhanceLevel']) engravings += `[${e['EnhanceLevel']}]`;
     engravings += ' ';
   }
   engravings = engravings.trim() || '미설정';
@@ -69,7 +68,15 @@ export async function buildCharacterInfo(data) {
     if (h) haste.push(h);
   }
   dmg.sort((a, b) => b - a); haste.sort((a, b) => b - a);
-  const gems4 = (dmg.length || haste.length) ? `${dmg.join(',')} / ${haste.join(',')}` : '보석 미배치';
+  const summarize = arr => {
+    const counts = {};
+    for (const v of arr) counts[v] = (counts[v] || 0) + 1;
+    return Object.entries(counts).sort((a, b) => b[0] - a[0])
+      .map(([lv, c]) => c > 1 ? `${lv}x${c}` : `${lv}`).join(' ');
+  };
+  const gems4 = (dmg.length || haste.length)
+    ? [dmg.length ? `피해${summarize(dmg)}` : '', haste.length ? `가속${summarize(haste)}` : ''].filter(Boolean).join(' ')
+    : '보석 미배치';
 
   // 스탯
   let maxHp = '', atk = '', statExtra = '';
@@ -78,7 +85,8 @@ export async function buildCharacterInfo(data) {
     else if (s['Type'] === '공격력') atk = s['Value'];
     else if (parseInt(s['Value']) >= 100) statExtra += `${s['Type']}${s['Value']} `;
   }
-  const stats = `공: ${atk}\n최생: ${maxHp}`;
+  const comma = v => v ? Number(v).toLocaleString('ko-KR') : v;
+  const stats = `공: ${comma(atk)}\n최생: ${comma(maxHp)}`;
 
   // 아크패시브: Title + 습득 노드 약어
   const arkTitle = arkPassive['Title'] || '';
@@ -94,7 +102,7 @@ export async function buildCharacterInfo(data) {
       if (slot['Grade'] in gradeMap) gradeMap[slot['Grade']]++;
     }
     const abbr = [['고대', '고'], ['전설', '전'], ['유물', '유'], ['영웅', '영']];
-    coreGrade = abbr.filter(([g]) => gradeMap[g] > 0).map(([g, a]) => `${gradeMap[g]}${a}`).join('');
+    coreGrade = '코어 ' + abbr.filter(([g]) => gradeMap[g] > 0).map(([g, a]) => `${gradeMap[g]}${a}`).join('');
   }
 
   const title = `${itemLevel} / ${weapon}\n원정대 ${expLevel}`;
@@ -112,7 +120,7 @@ export async function buildCharacterInfo(data) {
         gems4,
         combatPower,
         stat: stats,
-        character: [arkChar, statExtra.trimEnd()].filter(Boolean).join('\n'),
+        character: statExtra.trimEnd(),
         description,
         card: '',
         illoa: name,
