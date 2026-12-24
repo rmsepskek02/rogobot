@@ -18,7 +18,10 @@ function gemLevel(g) {
   if (g == null) return null;
   if (typeof g === 'number') return g;
   if (typeof g === 'object') {
-    if (g.Level != null) return g.Level;
+    if (g.Level != null) {
+      const m = String(g.Level).match(/(\d+)/);
+      return m ? parseInt(m[1], 10) : null;
+    }
     const m = String(g.Name || '').match(/(\d+)레벨/);
     return m ? parseInt(m[1], 10) : null;
   }

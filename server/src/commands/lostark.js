@@ -113,13 +113,9 @@ async function handleAvatar(name, env) {
   let binary = '';
   for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
   const b64 = btoa(binary);
-  const uploadRes = await fetch(`${env.WORKER_BASE}/s`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Accept': 'text/plain', 'X-Bot-Secret': env.BOT_SECRET },
-    body: JSON.stringify({ image: b64, title: name }),
-  });
-  if (!uploadRes.ok) return '업로드 실패';
-  return `${env.WORKER_BASE}/e/${await uploadRes.text()}`;
+  const key = Math.random().toString(36).slice(2, 14).toUpperCase();
+  await env.KVKV.put(key, b64, { expirationTtl: 3600 });
+  return `${env.WORKER_BASE}/e/${key}`;
 }
 
 
