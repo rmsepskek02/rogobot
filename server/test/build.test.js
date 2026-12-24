@@ -22,7 +22,7 @@ test('보석은 스킬별 피해/가속 칸으로 표시한다', () => {
     { Name: '소나티네', Level: 10, DamageGem: { Level: 10 }, HasteGem: { Level: 9 }, Tripods: [] },
     { Name: '행진곡', Level: 7, DamageGem: null, HasteGem: null, Tripods: [] },
   ];
-  assert.equal(buildGems(skills), '소나티네 [피해10 가속9]');
+  assert.equal(buildGems(skills), '[피해10 가속9] 소나티네');
   assert.equal(buildGems([{ Name: 'x', DamageGem: null, HasteGem: null }]), '보석 미배치');
 });
 

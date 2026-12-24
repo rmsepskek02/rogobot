@@ -192,7 +192,7 @@ export function buildGems(skills) {
     const h = gemLevel(sk.HasteGem);
     if (!d && !h) continue;
     const rank = d && h ? 0 : d ? 1 : 2;
-    entries.push({ rank, line: `${sk.Name} ${gemLabel(d, h)}` });
+    entries.push({ rank, line: `${gemLabel(d, h)} ${sk.Name}` });
   }
   entries.sort((a, b) => a.rank - b.rank);
   return entries.length ? entries.map(e => e.line).join('\n') : '보석 미배치';
