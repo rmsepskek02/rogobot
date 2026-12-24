@@ -105,8 +105,28 @@ export async function buildCharacterInfo(data) {
     coreGrade = '코어 ' + abbr.filter(([g]) => gradeMap[g] > 0).map(([g, a]) => `${gradeMap[g]}${a}`).join('');
   }
 
+  // 아크그리드 젬 레벨 합
+  let gemSum = 0;
+  for (const ef of (arkGrid?.['Effects'] || [])) gemSum += parseInt(ef['Level']) || 0;
+  const coreText = coreGrade ? (gemSum ? `${coreGrade} · 젬 ${gemSum}` : coreGrade) : (gemSum ? `젬 ${gemSum}` : '');
+
+  // 낙원력 (보주 툴팁)
+  let paradise = '';
+  const bouju = equipment.find(eq => eq['Type'] === '보주');
+  if (bouju) {
+    try {
+      for (const el of Object.values(JSON.parse(bouju['Tooltip']))) {
+        const v = el?.value?.Element_001;
+        if (typeof v === 'string') {
+          const m = v.match(/낙원력\s*:\s*([\d,]+)/);
+          if (m) paradise = `낙원력 ${parseInt(m[1].replace(/,/g, ''), 10).toLocaleString('ko-KR')}`;
+        }
+      }
+    } catch {}
+  }
+
   const title = `${itemLevel} / ${weapon}\n원정대 ${expLevel}`;
-  const description = [server, className, arkTitle, coreGrade].filter(Boolean).join(' / ');
+  const description = [server, className, arkTitle, coreText, paradise].filter(Boolean).join(' / ');
   const imageUrl = profile['CharacterImage'] || await getCharacterImage(name);
   const imageString = imageUrl.replace('https://img.lostark.co.kr/armory/', '');
 
