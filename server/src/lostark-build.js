@@ -145,6 +145,16 @@ export function buildCharacters(data) {
 
   const mainServer = sorted[0].ServerName;
   let goldFree = 0, goldBound = 0, goldExtraBound = 0;
+  // 7번째부터 귀속 합산 선계산 (6캐릭 합산 아래 표시용)
+  let preCount = 0;
+  for (const ch of sorted) {
+    if (ch.ServerName !== mainServer) continue;
+    preCount++;
+    if (preCount <= 6) continue;
+    const lv = parseInt(ch.ItemAvgLevel.replace(/,/g, ''), 10);
+    const entry = GOLD_TABLE.find(([min]) => lv >= min);
+    if (entry) goldExtraBound += entry[1] + entry[2];
+  }
   let out = `[${mainServer}]\n`;
   let mainCount = 0;
 
@@ -152,24 +162,19 @@ export function buildCharacters(data) {
     if (ch.ServerName !== mainServer) continue;
     const lv = parseInt(ch.ItemAvgLevel.replace(/,/g, ''), 10);
     const entry = GOLD_TABLE.find(([min]) => lv >= min);
-    if (mainCount < 6) {
-      if (entry) { goldFree += entry[1]; goldBound += entry[2]; }
-    } else if (entry) {
-      goldExtraBound += entry[1] + entry[2];
-    }
+    if (mainCount < 6 && entry) { goldFree += entry[1]; goldBound += entry[2]; }
     out += `Lv${ch.ItemAvgLevel.replace(/,/g, '')} [${ch.CharacterClassName.substring(0, 2)}] ${ch.CharacterName}\n`;
     mainCount++;
     if (mainCount === 6) {
       out += `●주급 [${goldFree}G]\n`;
       if (goldBound > 0) out += `●귀속 [${goldBound}G]\n`;
+      if (goldExtraBound > 0) out += `●7번째부터 귀속 [${goldExtraBound}G]\n`;
       out += '\u200b'.repeat(500) + '\n';
     }
   }
   if (mainCount <= 6) {
     out += `●주급 [${goldFree}G]\n`;
     if (goldBound > 0) out += `●귀속 [${goldBound}G]\n`;
-  } else if (goldExtraBound > 0) {
-    out += `●7번째부터 귀속 [${goldExtraBound}G]\n`;
   }
 
   return out.trimEnd();
