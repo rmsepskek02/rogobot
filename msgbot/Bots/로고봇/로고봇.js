@@ -17,6 +17,7 @@ const BOT_SECRET = "***REMOVED***";
 // =====================================================
 var { KakaoApiService, KakaoShareClient } = require('kakaolink');
 var kakaoClient = KakaoShareClient.createClient();
+var kakaoReady = false;
 
 function uploadSession() {
   try {
@@ -41,6 +42,8 @@ function uploadSession() {
     }
 
     Log.debug("[로고봇] 수집된 쿠키 수: " + Object.keys(cookies).length, true);
+    kakaoClient.init('c0d2d5a6da78d03cc4667cec3b4756a9', 'https://open.kakao.com/o/ssdOPG0e', rawCookies);
+    kakaoReady = true;
 
     if (Object.keys(cookies).length === 0) {
       Log.error("[로고봇] 쿠키가 비어있음", true);
@@ -60,8 +63,6 @@ function uploadSession() {
 
     if (res.statusCode() == 200) {
       Log.debug("[로고봇] 세션 업로드 완료: " + res.body(), true);
-      // 카카오링크 클라이언트에 쿠키 적용
-      kakaoClient.init('c0d2d5a6da78d03cc4667cec3b4756a9', 'https://open.kakao.com/o/ssdOPG0e', rawCookies);
       return true;
     } else {
       Log.error("[로고봇] 세션 업로드 실패 " + res.statusCode() + ": " + res.body(), true);
@@ -202,10 +203,18 @@ function onNotificationPosted(sbn, sm) {
       if (data.kakaolink) {
         // 서버에서 카카오링크 데이터 반환 → 모바일에서 전송
         try {
+          if (!kakaoReady) uploadSession();
           kakaoClient.sendLink(room, data.kakaolink, 'custom').awaitResult();
         } catch (e) {
-          replier.reply("카카오링크 전송 실패: " + e);
-          Log.error("[로고봇] 카카오링크 오류: " + e, true);
+          // 세션 만료/미초기화 시 재초기화 후 1회 재시도
+          try {
+            kakaoReady = false;
+            uploadSession();
+            kakaoClient.sendLink(room, data.kakaolink, 'custom').awaitResult();
+          } catch (e2) {
+            replier.reply("카카오링크 전송 실패: " + e2);
+            Log.error("[로고봇] 카카오링크 오류: " + e2, true);
+          }
         }
       } else if (data.reply != null) {
         replier.reply(data.reply);
