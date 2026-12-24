@@ -195,6 +195,20 @@ async function handleStructureDiag(name, env) {
     const m = await probe('/markets/items', { method: 'POST', headers: { ...H, 'content-type': 'application/json' }, body: JSON.stringify({ Sort: 'CURRENT_MIN_PRICE', CategoryCode: 0, ItemName: nm, PageNo: 0, SortCondition: 'ASC' }) });
     out.push(`[market-${nm}] ${m.status} ${m.json ? JSON.stringify((m.json.Items || []).slice(0, 8).map(i => i.Name + '/' + i.CurrentMinPrice)) : m.head}`);
   }
+
+  for (const ty of ['무기', '목걸이', '팔찌', '성물', '완갑']) {
+    const e = (d.ArmoryEquipment || []).find(x => x.Type === ty);
+    if (!e) continue;
+    let lines = [];
+    try { for (const el of Object.values(JSON.parse(e.Tooltip))) { const v = el.value; lines.push(el.type + '=' + strip(typeof v === 'string' ? v : JSON.stringify(v)).slice(0, 220)); } } catch {}
+    out.push(`[tip-${ty}] enhance=${e.EnhanceLevel}/${e.EnhanceTier} enchant=${e.EnchantLevel}\n  ` + lines.join('\n  '));
+  }
+  out.push(`[ark-stats] ${JSON.stringify(d.ArkPassive?.Stats).slice(0, 600)}`);
+  out.push(`[eng-all] ${(d.ArmoryEngraving?.Effects || []).map(e => `${e.Name} ${e.Grade}Lv${e.Level} 강화${e.EnhanceLevel}`).join(' | ')}`);
+  for (const nm of ['광휘', '성휘', '보석']) {
+    const m = await probe('/markets/items', { method: 'POST', headers: { ...H, 'content-type': 'application/json' }, body: JSON.stringify({ Sort: 'CURRENT_MIN_PRICE', CategoryCode: 210000, ItemName: nm, PageNo: 0, SortCondition: 'ASC' }) });
+    out.push(`[gem-market-${nm}] ${m.status} ${m.json ? JSON.stringify((m.json.Items || []).map(i => i.Name + '/' + i.CurrentMinPrice + '/' + Math.round(i.YDayAvgPrice))) : m.head}`);
+  }
   return out.join('\n');
 }
 
