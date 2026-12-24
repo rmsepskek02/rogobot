@@ -17,7 +17,7 @@ async function lostarkFetch(path, apiKey, options = {}) {
   if (!res.ok) return null;
   const text = await res.text();
   if (!text) return null;
-  return JSON.parse(text);
+  try { return JSON.parse(text); } catch { return null; }
 }
 
 export async function lostarkGet(path, apiKey) {

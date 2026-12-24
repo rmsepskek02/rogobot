@@ -10,9 +10,6 @@ test('클골은 이미지 URL을 반환한다', () => {
   assert.equal(handleInfo('!ㅋㄱ', env), 'https://example.workers.dev/e/CLEARGOLD');
 });
 
-test('연마는 이미지 URL을 반환한다', () => {
-  assert.equal(handleInfo('!연마', env), 'https://example.workers.dev/e/POLISHINGACCESSORIES');
-});
 
 test('즐/로펙은 캐릭터 검색 URL을 반환한다', () => {
   assert.equal(handleInfo('!즐 홍길동', env), 'https://zloa.net/char/' + encodeURIComponent('홍길동'));

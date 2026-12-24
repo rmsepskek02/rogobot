@@ -25,20 +25,11 @@ async function handleSupportEngravis(env) {
   return buildEngravisForSupport(results);
 }
 
-// !ㅇㄱㄹ — 에기르 재료 가격
+// !ㅇㄱㄹ — 성장 재료 가격
 async function handleEgir(env) {
-  const base50 = { Sort: 'CURRENT_MIN_PRICE', CategoryCode: 50000, CharacterClass: '', ItemTier: 0, ItemGrade: '', PageNo: 0, SortCondition: 'DESC' };
-  const base50t4 = { ...base50, ItemTier: 4 };
-  const base70 = { ...base50, CategoryCode: 70000 };
-  const queries = [
-    { ...base50, ItemName: '운명' }, { ...base50, ItemName: '용암의 숨결' },
-    { ...base50, ItemName: '빙하의 숨결' }, { ...base50, ItemName: '아비도스' },
-    { ...base50t4, ItemName: '장인의 야금술' }, { ...base50t4, ItemName: '장인의 재봉술' },
-    { ...base50t4, ItemName: '야금술 : 업화' }, { ...base50t4, ItemName: '재봉술 : 업화' },
-    { ...base70, ItemName: '쫄깃한 꼬치구이' }, { ...base70, ItemName: '허브 스테이크' },
-    { ...base70, ItemName: '채끝 스테이크' },
-  ];
-  const results = await Promise.all(queries.map(q => lostarkPost('/markets/items', q, env.LOSTARK_API_KEY)));
+  const base = { Sort: 'CURRENT_MIN_PRICE', CategoryCode: 50000, CharacterClass: '', ItemTier: 0, ItemGrade: '', PageNo: 0, SortCondition: 'DESC' };
+  const names = ['생명의 파괴석', '생명의 수호석', '루멘테르', '위대한 불씨', '위대한 바늘', '마력핵'];
+  const results = await Promise.all(names.map(n => lostarkPost('/markets/items', { ...base, ItemName: n }, env.LOSTARK_API_KEY)));
   return buildEgir(results);
 }
 
@@ -52,11 +43,10 @@ async function handleGemPrice(env) {
   return buildGemPrice(d1, d2);
 }
 
-// !보석가격/ㅂㅅ/ㅄ/ㅂㅅㄱㄱ/ㅄㄱㄱ — 보석 즉구 최저가
+// !보석가격/ㅂㅅ/ㅄ/ㅂㅅㄱㄱ/ㅄㄱㄱ — 거래소 보석 가격
 async function handleGemBuyPrice(env) {
-  const base = { ItemLevelMin: 0, ItemLevelMax: 0, ItemGradeQuality: null, SkillOptions: [{ FirstOption: null, SecondOption: null, MinValue: null, MaxValue: null }], EtcOptions: [{ FirstOption: null, SecondOption: null, MinValue: null, MaxValue: null }], Sort: 'BUY_PRICE', CategoryCode: 210000, CharacterClass: '', ItemTier: null, ItemGrade: '', PageNo: 0, SortCondition: 'ASC' };
-  const gemNames = ['10레벨 겁화', '10레벨 작열', '9레벨 겁화', '9레벨 작열', '8레벨 겁화', '8레벨 작열', '7레벨 겁화', '7레벨 작열'];
-  const results = await Promise.all(gemNames.map(n => lostarkPost('/auctions/items', { ...base, ItemName: n }, env.LOSTARK_API_KEY)));
+  const base = { Sort: 'CURRENT_MIN_PRICE', CategoryCode: 210000, CharacterClass: '', ItemTier: 0, ItemGrade: '', PageNo: 0, SortCondition: 'ASC' };
+  const results = await Promise.all(['광휘', '성휘'].map(n => lostarkPost('/markets/items', { ...base, ItemName: n }, env.LOSTARK_API_KEY)));
   return buildGemBuyPrice(results);
 }
 

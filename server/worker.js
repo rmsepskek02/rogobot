@@ -25,6 +25,11 @@ export default {
           return rawJson({ error: 'Unauthorized' }, 401);
         }
         const body = await request.json();
+        // 고정 키 지정 시 만료 없이 저장 (클골 표 등)
+        if (body.key && /^[A-Za-z0-9]{6,16}$/.test(body.key)) {
+          await env.KVKV.put(body.key, body.image);
+          return rawPlain(body.key);
+        }
         let key = getKey();
         while (null != await env.KVKV.get(key)) key = getKey();
         await env.KVKV.put(key, body.image, { expirationTtl: 3600 });
