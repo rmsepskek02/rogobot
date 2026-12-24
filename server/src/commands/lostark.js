@@ -178,6 +178,23 @@ async function handleStructureDiag(name, env) {
   out.push(`[auctions] ${auc.status} ${auc.json ? JSON.stringify(auc.json).slice(0, 300) : auc.head}`);
   const mkt = await probe('/markets/items', { method: 'POST', headers: { ...H, 'content-type': 'application/json' }, body: JSON.stringify({ Sort: 'CURRENT_MIN_PRICE', CategoryCode: 50000, ItemName: '광휘의 보석', PageNo: 0, SortCondition: 'ASC' }) });
   out.push(`[market-gem] ${mkt.status} ${mkt.json ? JSON.stringify((mkt.json.Items || []).slice(0, 5).map(i => i.Name + '/' + i.CurrentMinPrice)) : mkt.head}`);
+
+  const eq0 = (d.ArmoryEquipment || [])[0] || {};
+  out.push(`[eq-keys] ${Object.keys(eq0).join(',')}`);
+  out.push(`[eq-raw] ${JSON.stringify(eq0).slice(0, 700)}`);
+  const eqA = (d.ArmoryEquipment || []).find(e => e.Type === '목걸이') || {};
+  out.push(`[acce-raw] ${JSON.stringify(eqA).slice(0, 700)}`);
+  out.push(`[ark-keys] ${Object.keys(d.ArkPassive || {}).join(',')} title=${d.ArkPassive?.Title} styles=${(d.ArkPassive?.Styles || []).map(s => s.Name + (s.IsLearned ? '*' : '')).join(',')}`);
+  out.push(`[collectibles] ${JSON.stringify(d.Collectibles).slice(0, 400)}`);
+  const skAll = Array.isArray(skills.json) ? skills.json : [];
+  out.push(`[skill-keys] ${skAll[0] ? Object.keys(skAll[0]).join(',') : '-'}`);
+  out.push(`[skill-gems] ${skAll.map(s => s.Name + ':' + JSON.stringify(s.Gems ?? s.Gem ?? s.Rune ?? null)).join(' | ').slice(0, 900)}`);
+  const opts = await probe('/markets/options');
+  out.push(`[market-options] ${opts.status} ${opts.json ? JSON.stringify(opts.json).slice(0, 1500) : opts.head}`);
+  for (const nm of ['보석', '광휘', '성휘']) {
+    const m = await probe('/markets/items', { method: 'POST', headers: { ...H, 'content-type': 'application/json' }, body: JSON.stringify({ Sort: 'CURRENT_MIN_PRICE', CategoryCode: 0, ItemName: nm, PageNo: 0, SortCondition: 'ASC' }) });
+    out.push(`[market-${nm}] ${m.status} ${m.json ? JSON.stringify((m.json.Items || []).slice(0, 8).map(i => i.Name + '/' + i.CurrentMinPrice)) : m.head}`);
+  }
   return out.join('\n');
 }
 
