@@ -175,9 +175,9 @@ export function buildCharacters(data) {
   return out.trimEnd();
 }
 
-// 보석 표기: [피해10] / [가속10] / 둘 다 같은 레벨이면 [피가10], 다르면 [피10 가9]
+// 보석 표기: [피해10 가속9] / [피해10] / [가속10]
 function gemLabel(d, h) {
-  if (d && h) return d === h ? `[피가${d}]` : `[피${d} 가${h}]`;
+  if (d && h) return `[피해${d} 가속${h}]`;
   if (d) return `[피해${d}]`;
   if (h) return `[가속${h}]`;
   return '';
@@ -186,14 +186,16 @@ function gemLabel(d, h) {
 // ── !보석 — 스킬별 보석 배치 ──
 export function buildGems(skills) {
   if (!skills || !Array.isArray(skills)) return '쌀';
-  const lines = [];
+  const entries = [];
   for (const sk of skills) {
     const d = gemLevel(sk.DamageGem);
     const h = gemLevel(sk.HasteGem);
     if (!d && !h) continue;
-    lines.push(`${sk.Name} ${gemLabel(d, h)}`);
+    const rank = d && h ? 0 : d ? 1 : 2;
+    entries.push({ rank, line: `${sk.Name} ${gemLabel(d, h)}` });
   }
-  return lines.length ? lines.join('\n') : '보석 미배치';
+  entries.sort((a, b) => a.rank - b.rank);
+  return entries.length ? entries.map(e => e.line).join('\n') : '보석 미배치';
 }
 
 // ── !스킬 — 스킬 정보 (레벨/트라이포드/보석) ──
@@ -238,7 +240,8 @@ export function buildEquipment(data) {
   out += '\n[마력 주입]\n';
   for (const partType of enchantParts) {
     for (const eq of equipment.filter(e => e.Type === partType)) {
-      out += `${partType} [${eq.EnchantLevel ?? 0}] (${eq.Grade})\n`;
+      const label = partType.length === 2 ? partType + '\u3000' : partType;
+      out += `${label} [${eq.EnchantLevel ?? 0}] (${eq.Grade})\n`;
     }
   }
   return out.trimEnd();
