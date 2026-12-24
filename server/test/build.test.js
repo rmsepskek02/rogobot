@@ -22,7 +22,7 @@ test('보석은 스킬별 피해/가속 칸으로 표시한다', () => {
     { Name: '소나티네', Level: 10, DamageGem: { Level: 10 }, HasteGem: { Level: 9 }, Tripods: [] },
     { Name: '행진곡', Level: 7, DamageGem: null, HasteGem: null, Tripods: [] },
   ];
-  assert.equal(buildGems(skills), '소나티네 피해10 가속9');
+  assert.equal(buildGems(skills), '소나티네 [피10 가9]');
   assert.equal(buildGems([{ Name: 'x', DamageGem: null, HasteGem: null }]), '보석 미배치');
 });
 
@@ -31,7 +31,7 @@ test('스킬은 룬 없이 레벨/트라이포드/보석을 표시한다', () =>
     { Name: '소나티네', Level: 10, DamageGem: 10, HasteGem: null, Tripods: [{ Name: '빠른 준비', IsSelected: true }] },
     { Name: '평타', Level: 1, Tripods: [] },
   ]);
-  assert.match(out, /Lv10 \[소나티네\] 피해10/);
+  assert.match(out, /Lv10 \[소나티네\] \[피해10\]/);
   assert.doesNotMatch(out, /평타/);
 });
 
@@ -40,8 +40,8 @@ test('장비는 슬롯 재련과 마력 주입을 함께 표시한다', () => {
     { Type: '무기', Grade: '고대', EnhanceLevel: 25, EnchantLevel: 0 },
     { Type: '목걸이', Grade: '고대', EnhanceLevel: 0, EnchantLevel: 8 },
   ]});
-  assert.match(out, /무기 25단계 \(고대\)/);
-  assert.match(out, /목걸이 위상 8 \(고대\)/);
+  assert.match(out, /무기 \[25\] \(고대\)/);
+  assert.match(out, /목걸이 \[8\] \(고대\)/);
 });
 
 test('각인은 등급/레벨/슬롯 단계를 표시한다', () => {

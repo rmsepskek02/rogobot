@@ -175,6 +175,14 @@ export function buildCharacters(data) {
   return out.trimEnd();
 }
 
+// 보석 표기: [피해10] / [가속10] / 둘 다 같은 레벨이면 [피가10], 다르면 [피10 가9]
+function gemLabel(d, h) {
+  if (d && h) return d === h ? `[피가${d}]` : `[피${d} 가${h}]`;
+  if (d) return `[피해${d}]`;
+  if (h) return `[가속${h}]`;
+  return '';
+}
+
 // ── !보석 — 스킬별 보석 배치 ──
 export function buildGems(skills) {
   if (!skills || !Array.isArray(skills)) return '쌀';
@@ -183,10 +191,7 @@ export function buildGems(skills) {
     const d = gemLevel(sk.DamageGem);
     const h = gemLevel(sk.HasteGem);
     if (!d && !h) continue;
-    const parts = [];
-    if (d) parts.push(`피해${d}`);
-    if (h) parts.push(`가속${h}`);
-    lines.push(`${sk.Name} ${parts.join(' ')}`);
+    lines.push(`${sk.Name} ${gemLabel(d, h)}`);
   }
   return lines.length ? lines.join('\n') : '보석 미배치';
 }
@@ -203,7 +208,7 @@ export function buildSkills(data) {
   for (const sk of used) {
     const d = gemLevel(sk.DamageGem);
     const h = gemLevel(sk.HasteGem);
-    const gem = [d ? `피해${d}` : '', h ? `가속${h}` : ''].filter(Boolean).join(' ');
+    const gem = gemLabel(d, h);
     out += `Lv${sk.Level} [${sk.Name}]${gem ? ' ' + gem : ''}\n   `;
     for (const tri of (sk.Tripods || [])) {
       if (tri.IsSelected) {
@@ -227,12 +232,13 @@ export function buildEquipment(data) {
   let out = '[슬롯 재련]\n';
   for (const partType of refineParts) {
     const eq = equipment.find(e => e.Type === partType);
-    out += eq ? `${partType} ${eq.EnhanceLevel ?? 0}단계 (${eq.Grade})\n` : `${partType}: 없음\n`;
+    const label = partType === '허리띠' ? '허리' : partType;
+    out += eq ? `${label} [${eq.EnhanceLevel ?? 0}] (${eq.Grade})\n` : `${label}: 없음\n`;
   }
   out += '\n[마력 주입]\n';
   for (const partType of enchantParts) {
     for (const eq of equipment.filter(e => e.Type === partType)) {
-      out += `${partType} 위상 ${eq.EnchantLevel ?? 0} (${eq.Grade})\n`;
+      out += `${partType} [${eq.EnchantLevel ?? 0}] (${eq.Grade})\n`;
     }
   }
   return out.trimEnd();
