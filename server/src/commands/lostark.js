@@ -135,8 +135,56 @@ async function handleAvatar(name, env) {
   return `${env.WORKER_BASE}/e/${await uploadRes.text()}`;
 }
 
+
+// !구조진단 캐릭터이름 — 임시: 2부 업데이트 후 API 응답 구조 확인용 (설계 끝나면 제거)
+async function handleStructureDiag(name, env) {
+  const enc = encodeURIComponent(name);
+  const H = { accept: 'application/json', authorization: 'bearer ' + env.LOSTARK_API_KEY };
+  const B = 'https://developer-lostark.game.onstove.com';
+  async function probe(path, opts) {
+    try {
+      const r = await fetch(B + path, { headers: H, ...(opts || {}) });
+      const tx = await r.text();
+      let j = null; try { j = JSON.parse(tx); } catch {}
+      return { status: r.status, json: j, head: tx.slice(0, 120).replace(/\s+/g, ' ') };
+    } catch (e) { return { status: 0, json: null, head: String(e).slice(0, 120) }; }
+  }
+  const strip = s => String(s ?? '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+  const out = [];
+  const main = await probe(`/armories/characters/${enc}`);
+  out.push(`[armories] ${main.status} keys=${main.json ? Object.keys(main.json).join(',') : main.head}`);
+  const d = main.json || {};
+  const prof = d.ArmoryProfile || {};
+  out.push(`[profile] keys=${Object.keys(prof).join(',')}`);
+  out.push(`[stats] ${(prof.Stats || []).map(s => s.Type + '=' + s.Value).join(' ')}`);
+  out.push(`[combatPower] ${prof.CombatPower} itemLv=${prof.ItemAvgLevel}`);
+  for (const eq of (d.ArmoryEquipment || [])) {
+    let tips = [];
+    try { tips = Object.values(JSON.parse(eq.Tooltip)).map(x => x.type + ':' + strip(typeof x.value === 'string' ? x.value : (x.value?.Element_000 || '')).slice(0, 60)); } catch {}
+    out.push(`[eq] ${eq.Type} | ${strip(eq.Name)} | ${eq.Grade} | ${tips.join(' || ')}`);
+  }
+  out.push(`[engraving] keys=${Object.keys(d.ArmoryEngraving || {}).join(',')} ${JSON.stringify(d.ArmoryEngraving).slice(0, 900)}`);
+  out.push(`[gem] ${JSON.stringify(d.ArmoryGem).slice(0, 900)}`);
+  out.push(`[arkPassive] ${JSON.stringify(d.ArkPassive).slice(0, 1200)}`);
+  out.push(`[card] ${JSON.stringify(d.ArmoryCard).slice(0, 500)}`);
+  const gems = await probe(`/armories/characters/${enc}/gems`);
+  out.push(`[gems-endpoint] ${gems.status} ${gems.json ? JSON.stringify(gems.json).slice(0, 500) : gems.head}`);
+  const skills = await probe(`/armories/characters/${enc}/combat-skills`);
+  const sk = Array.isArray(skills.json) ? skills.json.filter(s => s.Level > 1).slice(0, 3) : skills.json;
+  out.push(`[skills] ${skills.status} count=${Array.isArray(skills.json) ? skills.json.length : '-'} ${JSON.stringify(sk).slice(0, 900)}`);
+  const cal = await probe('/gamecontents/calendar');
+  out.push(`[calendar] ${cal.status} ${cal.json ? 'len=' + (cal.json.length ?? '?') + ' cats=' + [...new Set((cal.json || []).map(x => x.CategoryName))].join(',') : cal.head}`);
+  const auc = await probe('/auctions/items', { method: 'POST', headers: { ...H, 'content-type': 'application/json' }, body: JSON.stringify({ Sort: 'BUY_PRICE', CategoryCode: 210000, ItemName: '광휘', PageNo: 0, SortCondition: 'ASC' }) });
+  out.push(`[auctions] ${auc.status} ${auc.json ? JSON.stringify(auc.json).slice(0, 300) : auc.head}`);
+  const mkt = await probe('/markets/items', { method: 'POST', headers: { ...H, 'content-type': 'application/json' }, body: JSON.stringify({ Sort: 'CURRENT_MIN_PRICE', CategoryCode: 50000, ItemName: '광휘의 보석', PageNo: 0, SortCondition: 'ASC' }) });
+  out.push(`[market-gem] ${mkt.status} ${mkt.json ? JSON.stringify((mkt.json.Items || []).slice(0, 5).map(i => i.Name + '/' + i.CurrentMinPrice)) : mkt.head}`);
+  return out.join('\n');
+}
+
 // 로스트아크 캐릭터/콘텐츠 명령어 디스패처
 export async function handleLostark(msg, env) {
+  if (msg.startsWith('!구조진단 ')) return await handleStructureDiag(msg.slice(6).trim(), env);
+
   // !정보
   if (msg.startsWith('!정보 ')) {
     const name = msg.slice(4).trim();
