@@ -163,10 +163,10 @@ async function handleStructureDiag(name, env) {
     try { tips = Object.values(JSON.parse(eq.Tooltip)).map(x => x.type + ':' + strip(typeof x.value === 'string' ? x.value : (x.value?.Element_000 || '')).slice(0, 60)); } catch {}
     out.push(`[eq] ${eq.Type} | ${strip(eq.Name)} | ${eq.Grade} | ${tips.join(' || ')}`);
   }
-  out.push(`[engraving] keys=${Object.keys(d.ArmoryEngraving || {}).join(',')} ${JSON.stringify(d.ArmoryEngraving).slice(0, 900)}`);
-  out.push(`[gem] ${JSON.stringify(d.ArmoryGem).slice(0, 900)}`);
-  out.push(`[arkPassive] ${JSON.stringify(d.ArkPassive).slice(0, 1200)}`);
-  out.push(`[card] ${JSON.stringify(d.ArmoryCard).slice(0, 500)}`);
+  out.push(`[engraving] keys=${Object.keys(d.ArmoryEngraving || {}).join(',')} ${JSON.stringify(d.ArmoryEngraving ?? null).slice(0, 900)}`);
+  out.push(`[gem] ${JSON.stringify(d.ArmoryGem ?? null).slice(0, 900)}`);
+  out.push(`[arkPassive] ${JSON.stringify(d.ArkPassive ?? null).slice(0, 1200)}`);
+  out.push(`[card] ${JSON.stringify(d.ArmoryCard ?? null).slice(0, 500)}`);
   const gems = await probe(`/armories/characters/${enc}/gems`);
   out.push(`[gems-endpoint] ${gems.status} ${gems.json ? JSON.stringify(gems.json).slice(0, 500) : gems.head}`);
   const skills = await probe(`/armories/characters/${enc}/combat-skills`);
