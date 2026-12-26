@@ -126,6 +126,19 @@ new java.lang.Thread(function() {
   }
 }).start();
 
+// 세션 만료 방지: 3시간마다 자동 갱신 (만료 전에 갱신하면 승인 없이 유지됨)
+new java.lang.Thread(function() {
+  while (true) {
+    try {
+      java.lang.Thread.sleep(3 * 60 * 60 * 1000);
+      Log.debug("[로고봇] 주기 세션 갱신 시도", true);
+      uploadSession();
+    } catch (e) {
+      Log.error("[로고봇] 주기 세션 갱신 오류: " + e, true);
+    }
+  }
+}).start();
+
 // 스크립트 재컴파일 시 한용희 세션 복원 시도
 (function() {
   try {
