@@ -154,6 +154,37 @@ new java.lang.Thread(function() {
   }
 })();
 
+
+// =====================================================
+// 방 이름 매핑 (알림에 그룹방 이름이 없어서 tag의 채팅ID로 매핑)
+// !방등록 방이름 으로 등록, rooms.json에 저장
+// =====================================================
+var ROOMS_PATH = "/sdcard/msgbot/Bots/로고봇/rooms.json";
+function loadRooms() {
+  try {
+    var f = new java.io.File(ROOMS_PATH);
+    if (!f.exists()) return {};
+    var br = new java.io.BufferedReader(new java.io.InputStreamReader(new java.io.FileInputStream(f), "UTF-8"));
+    var s = "", line;
+    while ((line = br.readLine()) != null) s += line;
+    br.close();
+    return JSON.parse(s);
+  } catch (e) { return {}; }
+}
+function saveRooms(map) {
+  try {
+    var w = new java.io.OutputStreamWriter(new java.io.FileOutputStream(ROOMS_PATH), "UTF-8");
+    w.write(JSON.stringify(map));
+    w.close();
+    return true;
+  } catch (e) { return false; }
+}
+function chatIdFromTag(tag) {
+  if (tag == null) return null;
+  var parts = String(tag).split("_");
+  return parts.length > 1 ? parts[parts.length - 1] : String(tag);
+}
+
 // =====================================================
 // 카카오톡 알림 수신 → 서버 전달 → 답장
 // =====================================================
@@ -173,28 +204,11 @@ function onNotificationPosted(sbn, sm) {
     var sender = bundle.getString("android.title");
     var room = bundle.getString("android.subText");
     if (room == null) room = bundle.getString("android.summaryText");
-    // 그룹방: 알림 title은 보낸 사람, 방 이름은 MessagingStyle conversationTitle에 있음
     var isGroupChat = bundle.getBoolean("android.isGroupConversation", false);
-    if (isGroupChat) {
-      try {
-        var styleCls = java.lang.Class.forName("androidx.core.app.NotificationCompat$MessagingStyle");
-        var extract = styleCls.getMethod("extractMessagingStyleFromNotification", java.lang.Class.forName("android.app.Notification"));
-        var style = extract.invoke(null, sbn.getNotification());
-        var convTitle = style != null ? style.getConversationTitle() : null;
-        if (convTitle != null && String(convTitle).length > 0) room = String(convTitle);
-        var msgs = style != null ? style.getMessages() : null;
-        if (msgs != null && msgs.size() > 0) {
-          var lastSender = msgs.get(msgs.size() - 1).getSender();
-          if (lastSender != null && lastSender.getName() != null) sender = String(lastSender.getName());
-        }
-      } catch (e) {
-        Log.error("[로고봇] 방 이름 추출 오류: " + e, true);
-      }
-    }
-    if (room == null) room = bundle.getString("android.conversationTitle");
-    if (room == null) room = bundle.getString("android.hiddenConversationTitle");
-    if (msg.startsWith("!")) {
-      Log.debug("[로고봇] 명령 수신 room=" + room + " sender=" + sender + " group=" + isGroupChat + " tag=" + sbn.getTag() + " id=" + sbn.getId() + " chatLogId=" + bundle.get("chatLogId"), true);
+    var chatId = chatIdFromTag(sbn.getTag());
+    if (isGroupChat && chatId != null) {
+      var mapped = loadRooms()[chatId];
+      if (mapped) room = mapped;
     }
     if (room == null) room = sender;
 
@@ -206,6 +220,19 @@ function onNotificationPosted(sbn, sm) {
       if (room === "한용희") {
         hanReplier = replier;
         replier.reply("test");
+      }
+
+      // !방등록 방이름: 이 방의 카카오링크용 이름 등록
+      if (msg.startsWith("!방등록")) {
+        var roomName = msg.substring(4).trim();
+        if (roomName === "" || chatId == null) {
+          replier.reply("사용법: !방등록 방이름");
+        } else {
+          var map = loadRooms();
+          map[chatId] = roomName;
+          replier.reply(saveRooms(map) ? "방 등록 완료: " + roomName : "방 등록 실패");
+        }
+        continue;
       }
 
       // !세션 명령어: 모바일에서 직접 처리 (서버 세션 갱신)
