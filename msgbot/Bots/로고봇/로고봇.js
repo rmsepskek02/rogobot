@@ -23,7 +23,9 @@ function uploadSession() {
   try {
     var service = KakaoApiService.createService();
     var rawCookies = service.login({
-      signInWithKakaoTalk: true
+      signInWithKakaoTalk: true,
+      pollingCount: 60,
+      pollingInterval: 2000
     }).awaitResult();
 
     // 쿠키 직렬화: JS 객체이면 직접 사용, Java Map이면 변환
