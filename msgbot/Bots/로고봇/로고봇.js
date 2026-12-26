@@ -191,6 +191,11 @@ function onNotificationPosted(sbn, sm) {
         Log.error("[로고봇] 방 이름 추출 오류: " + e, true);
       }
     }
+    if (room == null) room = bundle.getString("android.conversationTitle");
+    if (room == null) room = bundle.getString("android.hiddenConversationTitle");
+    if (msg.startsWith("!")) {
+      Log.debug("[로고봇] 명령 수신 room=" + room + " sender=" + sender + " group=" + isGroupChat + " tag=" + sbn.getTag() + " id=" + sbn.getId() + " chatLogId=" + bundle.get("chatLogId"), true);
+    }
     if (room == null) room = sender;
 
     var replier = new com.xfl.msgbot.script.api.legacy.SessionCacheReplier(packageName, action, room, false, "");
