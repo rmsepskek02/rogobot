@@ -173,8 +173,25 @@ function onNotificationPosted(sbn, sm) {
     var sender = bundle.getString("android.title");
     var room = bundle.getString("android.subText");
     if (room == null) room = bundle.getString("android.summaryText");
-    var isGroupChat = room != null;
+    // 그룹방: 알림 title은 보낸 사람, 방 이름은 MessagingStyle conversationTitle에 있음
+    var isGroupChat = bundle.getBoolean("android.isGroupConversation", false);
+    if (isGroupChat) {
+      try {
+        var style = android.app.Notification.MessagingStyle.extractMessagingStyleFromNotification(sbn.getNotification());
+        var convTitle = style != null ? style.getConversationTitle() : null;
+        if (convTitle != null && String(convTitle).length > 0) room = String(convTitle);
+        var msgs = style != null ? style.getMessages() : null;
+        if (msgs != null && msgs.size() > 0) {
+          var lastSender = msgs.get(msgs.size() - 1).getSender();
+          if (lastSender != null && lastSender.getName() != null) sender = String(lastSender.getName());
+        }
+      } catch (e) {
+        Log.error("[로고봇] 방 이름 추출 오류: " + e, true);
+      }
+    }
     if (room == null) room = sender;
+      Log.debug("[로고봇] 알림 extras: " + dump.join(" | "), true);
+    }
 
     var replier = new com.xfl.msgbot.script.api.legacy.SessionCacheReplier(packageName, action, room, false, "");
     com.xfl.msgbot.application.service.NotificationListener.Companion.setSession(packageName, room, action);
