@@ -6,8 +6,8 @@ import { handleInfo } from '../src/commands/info.js';
 const env = { WORKER_BASE: 'https://example.workers.dev' };
 
 test('클골은 이미지 URL을 반환한다', () => {
-  assert.equal(handleInfo('!클골', env), 'https://example.workers.dev/e/CLEARGOLD2');
-  assert.equal(handleInfo('!ㅋㄱ', env), 'https://example.workers.dev/e/CLEARGOLD2');
+  assert.equal(handleInfo('!클골', env), 'https://example.workers.dev/e/CLEARGOLD3');
+  assert.equal(handleInfo('!ㅋㄱ', env), 'https://example.workers.dev/e/CLEARGOLD3');
 });
 
 
