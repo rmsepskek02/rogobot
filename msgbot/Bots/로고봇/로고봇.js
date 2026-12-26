@@ -177,7 +177,7 @@ function onNotificationPosted(sbn, sm) {
     var isGroupChat = bundle.getBoolean("android.isGroupConversation", false);
     if (isGroupChat) {
       try {
-        var styleCls = java.lang.Class.forName("android.app.Notification$MessagingStyle");
+        var styleCls = java.lang.Class.forName("androidx.core.app.NotificationCompat$MessagingStyle");
         var extract = styleCls.getMethod("extractMessagingStyleFromNotification", java.lang.Class.forName("android.app.Notification"));
         var style = extract.invoke(null, sbn.getNotification());
         var convTitle = style != null ? style.getConversationTitle() : null;
