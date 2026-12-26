@@ -45,7 +45,7 @@ export function handleInfo(msg, env) {
   const workerBase = env.WORKER_BASE;
 
   // !클골/ㅋㄱ — 클리어 골드 이미지
-  if (msg === '!클골' || msg === '!ㅋㄱ') return `${workerBase}/e/CLEARGOLD`;
+  if (msg === '!클골' || msg === '!ㅋㄱ') return `${workerBase}/e/CLEARGOLD2`;
 
   // !즐/ㅈ/ㅈㄹㅇ/즐로아/즐로 — zloa 검색
   for (const cmd of ['!즐', '!ㅈ', '!ㅈㄹㅇ', '!즐로아', '!즐로']) {
