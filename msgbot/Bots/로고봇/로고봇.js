@@ -190,8 +190,6 @@ function onNotificationPosted(sbn, sm) {
       }
     }
     if (room == null) room = sender;
-      Log.debug("[로고봇] 알림 extras: " + dump.join(" | "), true);
-    }
 
     var replier = new com.xfl.msgbot.script.api.legacy.SessionCacheReplier(packageName, action, room, false, "");
     com.xfl.msgbot.application.service.NotificationListener.Companion.setSession(packageName, room, action);
