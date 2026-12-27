@@ -19,6 +19,34 @@ var { KakaoApiService, KakaoShareClient } = require('kakaolink');
 var kakaoClient = KakaoShareClient.createClient();
 var kakaoReady = false;
 
+var COOKIES_PATH = "/sdcard/msgbot/Bots/로고봇/cookies.json";
+function saveCookies(cookies) {
+  try {
+    var w = new java.io.OutputStreamWriter(new java.io.FileOutputStream(COOKIES_PATH), "UTF-8");
+    w.write(JSON.stringify(cookies));
+    w.close();
+  } catch (e) {}
+}
+function initFromSavedCookies() {
+  try {
+    var f = new java.io.File(COOKIES_PATH);
+    if (!f.exists()) return false;
+    var br = new java.io.BufferedReader(new java.io.InputStreamReader(new java.io.FileInputStream(f), "UTF-8"));
+    var s = "", line;
+    while ((line = br.readLine()) != null) s += line;
+    br.close();
+    var cookies = JSON.parse(s);
+    if (Object.keys(cookies).length === 0) return false;
+    kakaoClient.init('c0d2d5a6da78d03cc4667cec3b4756a9', 'https://open.kakao.com/o/ssdOPG0e', cookies);
+    kakaoReady = true;
+    Log.debug("[로고봇] 저장된 쿠키로 초기화 완료", true);
+    return true;
+  } catch (e) {
+    Log.error("[로고봇] 저장 쿠키 초기화 오류: " + e, true);
+    return false;
+  }
+}
+
 function uploadSession() {
   try {
     var service = KakaoApiService.createService();
@@ -46,6 +74,7 @@ function uploadSession() {
     Log.debug("[로고봇] 수집된 쿠키 수: " + Object.keys(cookies).length, true);
     kakaoClient.init('c0d2d5a6da78d03cc4667cec3b4756a9', 'https://open.kakao.com/o/ssdOPG0e', rawCookies);
     kakaoReady = true;
+    saveCookies(cookies);
 
     if (Object.keys(cookies).length === 0) {
       Log.error("[로고봇] 쿠키가 비어있음", true);
@@ -118,25 +147,16 @@ new java.lang.Thread(function() {
     try {
       java.lang.Thread.sleep(delays[i]);
       Log.debug("[로고봇] 자동 세션 초기화 시도 " + (i + 1), true);
+      if (initFromSavedCookies()) {
+        Log.debug("[로고봇] 자동 세션 초기화 완료 (저장 쿠키)", true);
+        break;
+      }
       if (uploadSession()) {
         Log.debug("[로고봇] 자동 세션 초기화 완료", true);
         break;
       }
     } catch (e) {
       Log.error("[로고봇] 자동 세션 초기화 오류: " + e, true);
-    }
-  }
-}).start();
-
-// 세션 만료 방지: 3시간마다 자동 갱신 (만료 전에 갱신하면 승인 없이 유지됨)
-new java.lang.Thread(function() {
-  while (true) {
-    try {
-      java.lang.Thread.sleep(3 * 60 * 60 * 1000);
-      Log.debug("[로고봇] 주기 세션 갱신 시도", true);
-      uploadSession();
-    } catch (e) {
-      Log.error("[로고봇] 주기 세션 갱신 오류: " + e, true);
     }
   }
 }).start();
