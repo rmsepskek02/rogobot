@@ -13,7 +13,7 @@ async function handleCharacterInfo(name, env) {
   const data = await lostarkGet(`/armories/characters/${encodeURIComponent(name)}`, env.LOSTARK_API_KEY);
   if (!data) return '캐릭터를 찾을 수 없습니다.';
   if (!data['ArmoryProfile']) return `${name} 캐릭터를 찾을 수 없습니다.`;
-  return await buildCharacterInfo(data);
+  return await buildCharacterInfo(data, env.WORKER_BASE);
 }
 
 // !배럭/부캐 캐릭터이름 — 원정대 목록 + 주급 계산
