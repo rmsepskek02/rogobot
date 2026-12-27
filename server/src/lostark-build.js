@@ -72,10 +72,10 @@ export async function buildCharacterInfo(data) {
     const counts = {};
     for (const v of arr) counts[v] = (counts[v] || 0) + 1;
     return Object.entries(counts).sort((a, b) => b[0] - a[0])
-      .map(([lv, c]) => c > 1 ? `${lv}x${c}` : `${lv}`).join(' ');
+      .map(([lv, c]) => c > 1 ? `${lv}x${c}` : `${lv}`).join('·');
   };
   const gems4 = (dmg.length || haste.length)
-    ? [dmg.length ? `피해${summarize(dmg)}` : '', haste.length ? `가속${summarize(haste)}` : ''].filter(Boolean).join(' ')
+    ? [dmg.length ? `피해 ${summarize(dmg)}` : '', haste.length ? `가속 ${summarize(haste)}` : ''].filter(Boolean).join(' / ')
     : '보석 미배치';
 
   // 스탯
@@ -86,7 +86,7 @@ export async function buildCharacterInfo(data) {
     else if (parseInt(s['Value']) >= 100) statExtra += `${s['Type']}${s['Value']} `;
   }
   const comma = v => v ? Number(v).toLocaleString('ko-KR') : v;
-  const stats = `공: ${comma(atk)}\n최생: ${comma(maxHp)}`;
+  const stats = `공 ${comma(atk)} · 최생 ${comma(maxHp)}\n${statExtra.trimEnd()}`;
 
   // 아크패시브: Title + 습득 노드 약어
   const arkTitle = arkPassive['Title'] || '';
@@ -102,7 +102,7 @@ export async function buildCharacterInfo(data) {
       if (slot['Grade'] in gradeMap) gradeMap[slot['Grade']]++;
     }
     const abbr = [['고대', '고'], ['전설', '전'], ['유물', '유'], ['영웅', '영']];
-    coreGrade = '코어 ' + abbr.filter(([g]) => gradeMap[g] > 0).map(([g, a]) => `${gradeMap[g]}${a}`).join('');
+    coreGrade = abbr.filter(([g]) => gradeMap[g] > 0).map(([g, a]) => `${gradeMap[g]}${a}`).join('');
   }
 
   // 아크그리드 젬 레벨 합
@@ -119,7 +119,7 @@ export async function buildCharacterInfo(data) {
         const v = el?.value?.Element_001;
         if (typeof v === 'string') {
           const m = v.match(/낙원력\s*:\s*([\d,]+)/);
-          if (m) paradise = `낙원력 ${parseInt(m[1].replace(/,/g, ''), 10).toLocaleString('ko-KR')}`;
+          if (m) paradise = `낙원력 ${Math.round(parseInt(m[1].replace(/,/g, ''), 10) / 10000).toLocaleString('ko-KR')}만`;
         }
       }
     } catch {}
@@ -140,7 +140,7 @@ export async function buildCharacterInfo(data) {
         gems4,
         combatPower,
         stat: stats,
-        character: statExtra.trimEnd(),
+        character: [profile['Title'], profile['GuildName']].filter(Boolean).join(' / ') || '-',
         description,
         card: '',
         illoa: name,
