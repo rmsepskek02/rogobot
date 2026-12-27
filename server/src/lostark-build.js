@@ -125,8 +125,8 @@ export async function buildCharacterInfo(data, workerBase = '') {
     } catch {}
   }
 
-  const title = `전투력 ${combatPower}`;
-  const description = [server, className, arkTitle, coreText, paradise].filter(Boolean).join(' / ');
+  const title = `${combatPower}`;
+  const description = [[server, className, arkTitle].filter(Boolean).join(' / '), [coreText, paradise].filter(Boolean).join(' / ')].filter(Boolean).join('\n');
   const imageUrl = profile['CharacterImage'] || await getCharacterImage(name);
   const imageString = imageUrl.replace('https://img.lostark.co.kr/armory/', '');
 
