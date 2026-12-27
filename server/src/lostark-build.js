@@ -143,15 +143,7 @@ export async function buildCharacterInfo(data, workerBase = '') {
         character: profile['GuildName'] || '-',
         description,
         card: '',
-        badge: (() => {
-          const icon = arkPassive['Icon'] || '';
-          const m = icon.match(/ark_passive_([a-z]+)_(\d+)\.png/);
-          const known = ['bd17', 'lm2'];
-          if (!m || !workerBase || !known.includes(m[1] + m[2])) return icon;
-          const cp = parseFloat(String(combatPower).replace(/,/g, '')) || 0;
-          const tier = cp >= 8800 ? 0 : cp >= 5700 ? 1 : cp >= 3400 ? 2 : 3;
-          return `${workerBase}/g/BADGE${(m[1] + m[2]).toUpperCase()}${tier}`;
-        })(),
+        badge: arkPassive['Icon'] || '',
         illoa: name,
         image: imageUrl,
         imageurl: imageString,
