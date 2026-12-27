@@ -7,7 +7,7 @@ import { getKey } from '../src/response.js';
 function makeEnv() {
   const store = new Map();
   return {
-    BOT_SECRET: 'test-secret',
+    BOT_SECRET_NEW: 'test-secret',
     WORKER_BASE: 'https://example.workers.dev',
     KVKV: {
       get: async (k) => store.get(k) ?? null,
