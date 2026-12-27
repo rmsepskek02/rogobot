@@ -62,10 +62,11 @@ test('앜패는 Title과 습득 노드를 표시한다', () => {
   assert.doesNotMatch(out, /미습득/);
 });
 
-test('보석가격은 레벨순으로 정렬한다', () => {
+test('보석가격은 비싼 레벨부터 이름/최저가/전날평균가 순으로 정렬한다', () => {
   const out = buildGemBuyPrice([
     { Items: [{ Name: '10레벨 광휘의 보석', YDayAvgPrice: 100, CurrentMinPrice: 90 }] },
     { Items: [{ Name: '11레벨 성휘의 보석', YDayAvgPrice: 200, CurrentMinPrice: 190 }] },
   ]);
-  assert.ok(out.indexOf('10레벨') < out.indexOf('11레벨'));
+  assert.ok(out.indexOf('11레벨') < out.indexOf('10레벨'));
+  assert.match(out, /11레벨 성휘  190 \/ 200/);
 });

@@ -466,13 +466,15 @@ export function buildGemBuyPrice(dataArr) {
   if (!items.length) return '장사안함';
   items.sort((a, b) => {
     const la = parseInt(a.Name) || 0, lb = parseInt(b.Name) || 0;
-    return la - lb;
+    return lb - la;
   });
-  let out = '<보석 거래소 가격>\n전날평균가 / 최저가 / 이름\n';
+  const fmt = n => Math.round(n).toLocaleString('ko-KR');
+  let out = '<보석 거래소 가격>\n이름 / 최저가 / 전날평균가\n';
   for (const item of items) {
-    out += `${Math.round(item.YDayAvgPrice)} / ${item.CurrentMinPrice} / ${item.Name}\n`;
+    const name = item.Name.replace(/의 보석/g, '').replace(/^(\d+)레벨/, (m, lv) => lv.padStart(2, ' ') + '레벨');
+    out += `${name}  ${fmt(item.CurrentMinPrice)} / ${fmt(item.YDayAvgPrice)}\n`;
   }
-  return out.trimEnd().replace(/의 보석/g, '');
+  return out.trimEnd();
 }
 
 // ── !가격 — 거래소 검색 파라미터 생성 ──
