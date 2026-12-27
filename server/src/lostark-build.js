@@ -125,7 +125,7 @@ export async function buildCharacterInfo(data) {
     } catch {}
   }
 
-  const title = `${itemLevel} / ${weapon}\n원정대 ${expLevel}`;
+  const title = `전투력 ${combatPower}`;
   const description = [server, className, arkTitle, coreText, paradise].filter(Boolean).join(' / ');
   const imageUrl = profile['CharacterImage'] || await getCharacterImage(name);
   const imageString = imageUrl.replace('https://img.lostark.co.kr/armory/', '');
@@ -134,15 +134,16 @@ export async function buildCharacterInfo(data) {
     __kakaolink: {
       templateId,
       templateArgs: {
-        header: name,
+        header: [profile['Title'], name].filter(Boolean).join(' '),
         title,
         engravings,
         gems4,
-        combatPower,
+        combatPower: `${itemLevel} (${expLevel})`,
         stat: stats,
-        character: [profile['Title'], profile['GuildName']].filter(Boolean).join(' / ') || '-',
+        character: profile['GuildName'] || '-',
         description,
         card: '',
+        badge: arkPassive['Icon'] || '',
         illoa: name,
         image: imageUrl,
         imageurl: imageString,
