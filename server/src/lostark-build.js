@@ -191,7 +191,7 @@ export function buildCharacters(data, combatPowers = {}) {
     const entry = GOLD_TABLE.find(([min]) => lv >= min);
     if (mainCount < 6 && entry) { goldFree += entry[1]; goldBound += entry[2]; }
     const cp = cpOf(ch);
-    out += `${cp ? Math.floor(cp).toLocaleString('ko-KR').padEnd(6, ' ') : 'Lv' + ch.ItemAvgLevel.replace(/,/g, '')} [${ch.CharacterClassName.substring(0, 2)}] ${ch.CharacterName}\n`;
+    out += `${cp ? Math.floor(cp).toLocaleString('ko-KR').padEnd(7, ' ') : 'Lv' + ch.ItemAvgLevel.replace(/,/g, '')} [${ch.CharacterClassName.substring(0, 2)}] ${ch.CharacterName}\n`;
     mainCount++;
     if (mainCount === 6) {
       out += `●주급 [${goldFree}G]\n`;
