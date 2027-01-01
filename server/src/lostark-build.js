@@ -143,7 +143,7 @@ export async function buildCharacterInfo(data, workerBase = '') {
         character: profile['GuildName'] || '-',
         description,
         card: '',
-        badge: arkPassive['Icon'] || '',
+        badge: (workerBase ? workerBase.replace(/\/$/, '') + '/g/NEWYEAR1' : arkPassive['Icon'] || ''), // 새해 기념 복받으슈드
         illoa: name,
         image: imageUrl,
         imageurl: imageString,
