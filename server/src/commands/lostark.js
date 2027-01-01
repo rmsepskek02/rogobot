@@ -20,7 +20,13 @@ async function handleCharacterInfo(name, env) {
 async function handleBarrak(name, env) {
   const data = await lostarkGet(`/characters/${encodeURIComponent(name)}/siblings`, env.LOSTARK_API_KEY);
   if (!data) return '캐릭터를 찾을 수 없습니다.';
-  return buildCharacters(data);
+  const mainServer = [...data].sort((a, b) => parseFloat(b.ItemAvgLevel.replace(/,/g, '')) - parseFloat(a.ItemAvgLevel.replace(/,/g, '')))[0]?.ServerName;
+  const combatPowers = {};
+  await Promise.all(data.filter(ch => ch.ServerName === mainServer).map(async ch => {
+    const profile = await lostarkGet(`/armories/characters/${encodeURIComponent(ch.CharacterName)}/profiles`, env.LOSTARK_API_KEY);
+    if (profile?.CombatPower) combatPowers[ch.CharacterName] = profile.CombatPower;
+  }));
+  return buildCharacters(data, combatPowers);
 }
 
 // !보석 캐릭터이름 — 보석 정보

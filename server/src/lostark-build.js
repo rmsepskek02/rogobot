@@ -163,16 +163,14 @@ const GOLD_TABLE = [
 ];
 
 // ── !배럭/부캐 — 배럭 목록 + 주급 계산 (6캐릭 이후는 전액 귀속) ──
-export function buildCharacters(data) {
+export function buildCharacters(data, combatPowers = {}) {
   if (!data || !data.length) return '캐릭터를 찾을 수 없습니다.';
 
-  const sorted = [...data].sort((a, b) => {
-    const x = parseFloat(a.ItemAvgLevel.replace(/,/g, ''));
-    const y = parseFloat(b.ItemAvgLevel.replace(/,/g, ''));
-    return y - x;
-  });
+  const cpOf = ch => parseFloat(String(combatPowers[ch.CharacterName] || '0').replace(/,/g, '')) || 0;
+  const sorted = [...data].sort((a, b) => cpOf(b) - cpOf(a)
+    || parseFloat(b.ItemAvgLevel.replace(/,/g, '')) - parseFloat(a.ItemAvgLevel.replace(/,/g, '')));
 
-  const mainServer = sorted[0].ServerName;
+  const mainServer = [...data].sort((a, b) => parseFloat(b.ItemAvgLevel.replace(/,/g, '')) - parseFloat(a.ItemAvgLevel.replace(/,/g, '')))[0].ServerName;
   let goldFree = 0, goldBound = 0, goldExtraBound = 0;
   // 7번째부터 귀속 합산 선계산 (6캐릭 합산 아래 표시용)
   let preCount = 0;
@@ -192,7 +190,8 @@ export function buildCharacters(data) {
     const lv = parseInt(ch.ItemAvgLevel.replace(/,/g, ''), 10);
     const entry = GOLD_TABLE.find(([min]) => lv >= min);
     if (mainCount < 6 && entry) { goldFree += entry[1]; goldBound += entry[2]; }
-    out += `Lv${ch.ItemAvgLevel.replace(/,/g, '')} [${ch.CharacterClassName.substring(0, 2)}] ${ch.CharacterName}\n`;
+    const cp = cpOf(ch);
+    out += `${cp ? Math.floor(cp).toLocaleString('ko-KR') : 'Lv' + ch.ItemAvgLevel.replace(/,/g, '')} [${ch.CharacterClassName.substring(0, 2)}] ${ch.CharacterName}\n`;
     mainCount++;
     if (mainCount === 6) {
       out += `●주급 [${goldFree}G]\n`;

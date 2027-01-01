@@ -11,10 +11,11 @@ const char = (name, lv) => ({ ServerName: '루페온', CharacterName: name, Char
 test('배럭 주급은 2부 골드표로 계산하고 7번째부터 귀속으로 분리한다', () => {
   const data = [char('a', '1,809.00'), char('b', '1,790.00'), char('c', '1,765.00'),
     char('d', '1,740.00'), char('e', '1,715.00'), char('f', '1,700.00'), char('g', '1,790.00')];
-  const out = buildCharacters(data);
-  assert.match(out, /●주급 \[524000G\]/);
-  assert.match(out, /●귀속 \[201000G\]/);
-  assert.match(out, /●7번째부터 귀속 \[60000G\]/);
+  const out = buildCharacters(data, { a: '12,000', b: '11,000', c: '10,000', d: '9,000', e: '8,000', f: '7,000', g: '6,000' });
+  assert.match(out, /12,000 \[바드\] a/);
+  assert.match(out, /●주급 \[401000G\]/);
+  assert.match(out, /●귀속 \[245000G\]/);
+  assert.match(out, /●7번째부터 귀속 \[139000G\]/);
 });
 
 test('보석은 스킬별 피해/가속 칸으로 표시한다', () => {
